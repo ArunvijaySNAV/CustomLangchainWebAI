@@ -59,7 +59,7 @@ def clear_chat():
 # frontend for AI chatbot.
 
 page = gr.Blocks(
-    title="Chat with Einstein"
+    title="EinsteinX"
 )
 
 with page:
@@ -73,7 +73,7 @@ with page:
     chatbot = gr.Chatbot(avatar_images=[None, "einstein.png"],
                          show_label=False)
 
-    msg = gr.Textbox(show_label=False, placeholder="Ask anything...")
+    msg = gr.Textbox(show_label=False, placeholder="Ask Einstein anything...")
 
     msg.submit(chat, [msg, chatbot], [msg, chatbot])
 
