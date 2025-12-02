@@ -1,5 +1,6 @@
 from dotenv import load_dotenv
 import os
+import gradio as gr
 
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.output_parsers import StrOutputParser
@@ -38,11 +39,45 @@ print("Hi, I am albert, how can I help you today?")
 
 history = []
 
-while True:
-    user_input = input("You: ")
-    if user_input.lower() == "exit":
-        break
+def chat(user_input, history):
+
+    Langchain_history = []
+    for item in history:
+        if item['role'] == "user":
+            Langchain_history.append(HumanMessage(content=item['content']))
+        elif item['role'] == "assistant":
+            Langchain_history.append(AIMessage(content=item['content']))
+
     response = chain.invoke({"input": user_input, "history": history})
-    print(f"Albert: {response}")
-    history.append(HumanMessage(content=user_input))
-    history.append(AIMessage(content=response))
+
+    return "", history + [{"role": "user", "content": user_input},
+                {"role": "assistant", "content": response}]
+
+def clear_chat():
+    return "", []
+
+# frontend for AI chatbot.
+
+page = gr.Blocks(
+    title="Chat with Einstein"
+)
+
+with page:
+    gr.Markdown(
+        """
+        <H2>Chat with Einstein</H2>
+        Welcome to your personal conversation with albert.
+        """
+    )
+
+    chatbot = gr.Chatbot(avatar_images=[None, "einstein.png"],
+                         show_label=False)
+
+    msg = gr.Textbox(show_label=False, placeholder="Ask anything...")
+
+    msg.submit(chat, [msg, chatbot], [msg, chatbot])
+
+    clear = gr.Button("Clear chat", variant="Secondary")
+    clear.click(clear_chat, outputs=[msg, chatbot])
+
+page.launch(share=True)
